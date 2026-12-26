@@ -1,124 +1,195 @@
-# Sentra — Vehicle Emergency Intelligence Platform
+# SENTRA — Vehicle Emergency Intelligence Platform
 
-> **Your vehicle has a story. Rescuers need to know it.**
+> **SEE BEYOND THE CRASH.**  
+> *Team **HACKLABS** · Road Safety Hackathon 2027 — IIT Madras*
 
-Sentra is a software-only road-safety hackathon prototype under the theme **Emergency Care that Saves Crash Victims**. Rather than acting as a generic SOS button or ambulance tracker, Sentra gives every registered vehicle a digital **Vehicle Emergency Passport** that highlights configuration differences, occupant uncertainty, and data provenance for authorised first responders.
-
-**Central principle:** *Sentra must not pretend to know what it cannot verify. It makes the difference between verified facts, reported information, and unknown information immediately visible.*
-
----
-
-## Core Innovations
-
-1. **Configuration Delta Engine (`/configuration`)**
-   Compares manufacturer baseline configuration against owner-declared records and verified entries. Flags safety-relevant differences (e.g., `Petrol` baseline → `LPG conversion` declared by owner) as unverified and preserves `Unknown` values rather than assuming factory defaults. Does not claim to physically detect hardware modifications.
-
-2. **Occupant Uncertainty Engine (`/occupants` & `/responder`)**
-   Dynamic top-down cabin seating layout scaled to vehicle seating capacity (2–8 seats). Tracks declared occupants, incident-reported believed presence, and responder observations. If 3 occupants are declared and only 2 are located, Sentra explicitly displays:
-   > *"1 occupant unaccounted for — reported by incident source; status not independently confirmed."*
-   It never assumes an unlocated occupant is absent or safe, and never infers injury severity or medical diagnoses.
-
-3. **Zero-PII Emergency QR & Offline Rescue Capsule (`/qr` & IndexedDB)**
-   Generates real scannable QR codes containing **only** an opaque non-guessable token (e.g., `stk_SentraEV9042DemoX7`). Personal occupant details are never encoded inside the QR matrix. Opened profiles can be cached locally in **IndexedDB** so responders can inspect cached capsules without internet connectivity, queue new observations offline, and synchronise append-only when connectivity returns.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-sentra--eosin.vercel.app-06B6D4?style=flat-square)](https://sentra-eosin.vercel.app)
+[![Repository](https://img.shields.io/badge/GitHub-angeljainxcode%2FSentra-111827?style=flat-square)](https://github.com/angeljainxcode/Sentra)
+[![Stack](https://img.shields.io/badge/Stack-React%2019%20%7C%20TypeScript%20%7C%20Three.js%20%7C%20IndexedDB-3B82F6?style=flat-square)](https://github.com/angeljainxcode/Sentra)
 
 ---
 
-## Architecture Diagram
+## 1. Theme and Problem
+
+**Hackathon Theme:** *Emergency Care that Saves Crash Victims*
+
+After a road crash, first responders arrive under extreme time pressure with incomplete information. Standard model-level rescue sheets describe how a car left the factory — **not** the individual vehicle in front of them:
+
+- **Unreported Configuration Changes:** Aftermarket LPG/CNG conversions, auxiliary 12V wiring, or modified seating do not appear on factory model sheets.
+- **Occupant Uncertainty:** When 3 occupants are believed to be in a vehicle and only 2 are found, standard tools fail to flag the missing person cleanly — risking dangerous assumptions that they were absent or safe.
+- **Connectivity Drops:** Highway and rural crash scenes frequently lose mobile coverage right when responders need vehicle rescue data.
+- **Blurred Trust Levels:** Existing tools mix verified OEM facts, owner declarations, and unknown values without provenance labels.
+
+---
+
+## 2. Solution Overview
+
+**SENTRA** is a software-only, vehicle-first **Emergency Intelligence Platform** built as a modern horizontal **in-vehicle tablet OS** paired with a dedicated **Responder View**.
+
+### What It Does
+Every registered vehicle receives a digital **Vehicle Emergency Passport** combining:
+1. **Configuration Delta Engine** — compares manufacturer baseline against owner-declared modifications, flags safety-relevant changes as unverified, and preserves `Unknown` values instead of defaulting.
+2. **Occupant Uncertainty Engine** — dynamic cabin seating blueprint (2–8 seats) tracking declared vs. located vs. unaccounted-for occupants, preserving who reported each observation and when.
+3. **Zero-PII Emergency QR & Offline Rescue Capsule** — encodes only an opaque token (`stk_...`) with zero personal occupant data; caches opened profiles in **IndexedDB** with append-only offline sync (`client_event_id` deduplication).
+4. **Post-Crash Takeover Mode (`/crash-mode`)** — high-contrast window-readable emergency screen with simulated 112 Auto-SOS countdown and optional Web Speech API voice check-in.
+5. **First Aid AI Emergency Companion (`/assist`)** — always-visible **Call 112 (India)** action, GPS location share, English & Hindi vetted first-aid protocols with **visual SVG step doodles**, **110 BPM CPR visual pacer**, voice input, Crash Scene Checklist, Victim Status Tracker, and **Smart Responder Handover** export.
+6. **Rescue Trace / Audit Log (`/audit`)** — immutable append-only event log covering creation, modifications, verification updates, incidents, QR access, and offline sync.
+
+### Who Uses It
+- **Vehicle Owners** — register vehicles, declare modifications, configure occupant context, manage emergency contacts & privacy settings, and generate printable zero-PII QR rescue cards.
+- **First Responders** — access the prioritised Responder View, inspect Emergency Data Quality Score, read verified vs. unverified hazards, work offline from cached capsules, and record timestamped occupant observations.
+- **Verification Administrators** — review owner-declared configuration deltas and update verification statuses with full audit trail.
+
+**Central Principle:** *SENTRA must not pretend to know what it cannot verify. It makes the difference between verified facts, reported information, and unknown information immediately visible.*
+
+---
+
+## 3. How It Works
+
+### System Architecture
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                          Sentra Web Client (PWA)                        │
-│                 React 19 · TypeScript · Vite · Tailwind CSS             │
+│                       SENTRA Web Client (PWA / Head Unit)               │
+│          React 19 · TypeScript · Vite · Tailwind CSS v4 · Three.js      │
 ├─────────────────────────────────────────────────────────────────────────┤
-│  Landing │ Auth (Demo Roles) │ Dashboard │ Registration │ Passport      │
-│  Config Delta Engine │ Occupant Map │ Incident Simulation               │
-│  Responder View (Priority UI) │ QR Capsule (qrcode + html5-qrcode)      │
-│  Rescue Trace (Append-Only Audit Log)                                   │
+│  Drive Cockpit (/)   │ Map (/map · Google Maps) │ Config Delta (/config)│
+│  Occupant Map (/occ) │ First Aid AI (/assist)   │ Rescue View (/resp.)  │
+│  Crash Takeover      │ Emergency QR (/qr)       │ Rescue Trace (/audit) │
+│  Vehicle Passport    │ Driver Profile (/profile)│ Spotify & Phone       │
 └───────────────┬─────────────────────────────────────────┬───────────────┘
                 │                                         │
                 ▼                                         ▼
 ┌───────────────────────────────┐         ┌───────────────────────────────┐
-│   Sentra State Store          │         │   Offline Rescue Capsule      │
+│   SENTRA State Store          │         │   Offline Rescue Capsule      │
 │   React Context +             │◄───────►│   IndexedDB (`capsules`,      │
 │   localStorage persistence    │  sync   │   `pending_sync` queue)       │
-│   (append-only event model)   │  (dedup)│   + Service Worker app shell  │
+│   (append-only event model)   │ (dedup) │   + Service Worker app shell  │
 └───────────────────────────────┘         └───────────────────────────────┘
 ```
 
-### Persistence Strategy & Why Local-First Was Chosen
-This prototype runs entirely in the browser using `localStorage` for structured domain state and **IndexedDB** for cached offline rescue capsules and the pending responder observation sync queue. It does **not** fake backend API calls. The local runtime checked during development had Python 3.15 alpha (where FastAPI/AnyIO currently hits an upstream `sentinel` import incompatibility), so a clean, self-contained React/TS + IndexedDB prototype guarantees reliable single-command setup, real offline caching, and zero setup friction for hackathon judges.
+### Core Modules & Key Innovations
 
-A production deployment would place a **Python FastAPI** REST API + **PostgreSQL** database behind OIDC/mTLS responder authentication, signed OEM rescue-sheet ingestion (ISO 17840), encrypted field-level storage for voluntary occupant context, and server-side token revocation.
+| Module / Innovation | Route | Role |
+| --- | --- | --- |
+| **Vehicle Identity & Passport** | `/register`, `/passport/:id` | Registration, VIN, variant, propulsion, 5-section Emergency Passport |
+| **Configuration Delta Engine** | `/configuration` | Baseline vs. owner-declared comparison strips & Admin verification |
+| **Occupant Uncertainty Engine** | `/occupants` | Sculpted cabin blueprint, 3D seat hologram, append-only observations |
+| **Crash Envelope & Simulation** | `/simulate`, `/crash-mode` | Manual simulated crash trigger, frozen snapshot, JSON export |
+| **Responder View & Data Quality** | `/responder` | Priority UI, field-by-field trust breakdown, Three.js 3D halo stage |
+| **First Aid AI Companion** | `/assist` | `112` action, EN/HI doodle guides, 110 BPM CPR pacer, voice handover |
+| **Zero-PII QR & Offline Capsule** | `/qr`, `/scan/:token` | Opaque token QR generation (`qrcode`) + scanner (`html5-qrcode`) |
+| **Rescue Trace (Audit Log)** | `/audit` | Searchable, filterable immutable event timeline + JSON export |
+| **Map, Media & Driver Profile** | `/map`, `/media`, `/profile` | Embedded Google Maps, Spotify player, keypad dialer, emergency contacts |
 
----
-
-## Implemented vs. Simulated Features
-
-| Capability | Status in Prototype |
-| --- | --- |
-| Vehicle registration wizard with validation | **Implemented** (persisted locally) |
-| Vehicle Emergency Passport (5 sections) | **Implemented** (persisted locally) |
-| Configuration Delta Engine & safety warnings | **Implemented** (role-gated Admin verification) |
-| Supporting document attachment | **Metadata only** (filename, size, timestamp; no file bytes uploaded) |
-| Occupant Uncertainty Engine & dynamic seat map | **Implemented** (append-only observations) |
-| Emergency QR code generation (opaque zero-PII token) | **Implemented** (`qrcode` library) |
-| QR camera scanning + manual/demo token lookup | **Implemented** (`html5-qrcode` + graceful fallback) |
-| Offline Rescue Capsule caching & sync queue | **Implemented** (real IndexedDB + `client_event_id` deduplication) |
-| Service Worker app shell caching | **Implemented** (`public/sw.js`, registered in production builds) |
-| Append-only Rescue Trace / Audit Log + JSON export | **Implemented** |
-| Crash detection & emergency dispatch | **Simulated** (manual trigger inside `/simulate`) |
-| Authentication & RBAC (Owner / Responder / Admin) | **Simulated demo sessions** (not production identity verification) |
-| Network outage toggle | **Simulated toggle** (also listens to real browser `online`/`offline` events) |
-| OEM rescue sheet technical coordinates | **Illustrative placeholders** (clearly labelled; unavailable fields stay `"Not available in current verified source"`) |
+### Key Design Decisions
+- **Local-First Persistence (Honest Prototype):** Structured state uses `localStorage`, and offline capsules/queues use **IndexedDB** (`sentra_offline_capsule_v1`). The prototype does **not** fake backend API calls. Production roadmap places a **Python FastAPI + PostgreSQL/PostGIS** backend behind OIDC/mTLS responder auth and signed ISO-17840 OEM rescue-sheet ingestion.
+- **Zero-PII QR Design:** QR codes encode only an opaque token (`stk_...`), never personal occupant names, phone numbers, or medical notes.
 
 ---
 
-## Setup & Run Locally
+## 4. Setup and Run
+
+### Prerequisites
+- Node.js `>= 18` (verified on `v24.19.0`)
+- npm `>= 9`
+
+### Commands
 
 ```bash
-# Install dependencies
+# 1. Clone the repository
+git clone https://github.com/angeljainxcode/Sentra.git
+cd Sentra
+
+# 2. Install dependencies
 npm install
 
-# Start development server
+# 3. Start local development server
 npm run dev
 
-# Type-check and build for production
+# 4. Type-check and build for production
 npm run build
 
-# Preview production build (enables Service Worker shell caching)
+# 5. Preview production build locally (enables Service Worker shell caching)
 npm run preview
 ```
 
-Open `http://localhost:5173` in your browser.
+Open `http://localhost:5173` in your browser. Use **Reset Demo Data** (top-right reset icon) at any time to restore the default seeded vehicles and offline capsule.
 
 ---
 
-## Seeded Demo Data & Hackathon Walkthrough
+## 5. Data or Components
 
-Two clearly labelled fictional vehicles are seeded automatically (use **Reset Demo Data** in the sidebar at any time to restore them):
+This is a **software-only PoC** (no custom hardware required).
 
-1. **`KA-05-EV-9042` — ApexVolt (Demo OEM) S4 Electric SUV**
-   - Pre-cached in IndexedDB for immediate offline testing.
+### Seeded Sample Dataset (`src/data/seedData.ts`)
+Two clearly labelled **fictional demo vehicles** are included so reviewers can explore every workflow immediately without manual setup:
+
+1. **`KA-05-EV-9042` — ApexVolt (Demo OEM) S4 Electric SUV** (2025, 5 seats, Electric)
+   - Pre-cached in IndexedDB for instant offline testing.
    - 3 declared occupants (`FL`, `FR`, `RL` rear-facing child seat).
    - Active simulated incident **`INC-DEMO-2041`**: 2 located (`FL`, `FR`), **1 unaccounted for (`RL`)**.
-   - Auxiliary 12V wiring delta flagged `Owner Reported`.
+   - Owner-reported delta: auxiliary 12V cargo feed (`Owner Reported`, unverified).
    - Opaque QR token: `stk_SentraEV9042DemoX7`
-
-2. **`MH-12-DP-4418` — MetroLine (Demo OEM) CivicLine 1.5**
-   - Showcases the Configuration Delta Engine: manufacturer baseline **`Petrol`** vs. owner declaration **`LPG conversion`** (`Owner Reported`, unverified) plus trunk-mounted cylinder note and `Unknown` HV battery value.
+2. **`MH-12-DP-4418` — MetroLine (Demo OEM) CivicLine 1.5** (2021, 5 seats, Petrol baseline)
+   - Demonstrates the **Configuration Delta Engine**: `Petrol` baseline → **`LPG conversion`** (`Owner Reported`, unverified) + trunk cylinder note + `Unknown` HV battery.
    - Active simulated incident **`INC-DEMO-1894`**: 4 declared occupants, 2 located, 2 unaccounted for.
    - Opaque QR token: `stk_SentraLPG4418DemoK3`
 
-### Recommended 90-Second Demo Flow
-1. Open **Responder View** (`/responder`) — see **`KA-05-EV-9042`** with the prominent red alert: *"1 occupant unaccounted for — reported by incident source; status not independently confirmed."*
-2. Click **Test Offline** in the Responder View header (or top bar).
-3. Select seat **`RL`**, add a note (e.g., *"Checked rear door — awaiting confirmation"*), and click **Located** or **Unaccounted**. The event queues locally in IndexedDB.
-4. Click **Go Online** → **Synchronise Now**. The queued observation appends safely without overwriting the original incident report.
-5. Open **Configuration Intel** (`/configuration`), pick **`MH-12-DP-4418`**, inspect the **Petrol → LPG conversion** warning, switch to **Admin (Demo)**, and update verification status.
-6. Open **Rescue Trace** (`/audit`) to inspect every immutable event created during the walkthrough.
+### External Packages & Cost
+| Component | Library / Service | Cost |
+| --- | --- | --- |
+| UI & Build | React 19, TypeScript 5, Vite 6, Tailwind CSS v4, Lucide | Open source ($0) |
+| 3D Stage | Three.js WebGL | Open source ($0) |
+| QR Engine | `qrcode` + `html5-qrcode` | Open source ($0) |
+| Maps & Media | Google Maps embed + Spotify embed | Free tier / no API key ($0) |
+| Hosting | Vercel Hobby | $0 |
 
 ---
 
-## Disclaimer
+## 6. Results
 
-Sentra is an information-support tool. It does not replace responder training, physical assessment, manufacturer emergency response guidance, or official emergency procedures.
+### Build & Verification Results
+- **TypeScript + Production Bundle (`tsc -b && vite build`):** Passed cleanly with **0 errors** (`1,749` modules transformed).
+- **Production Deployment:** Deployed cleanly on Vercel (`READY`, ~20s build duration, `iad1`).
+- **Offline Capsule Test Conditions:** Verified IndexedDB cache write/read structure (`capsules` and `pending_sync` object stores) and `client_event_id` deduplication for append-only sync when toggling simulated offline/online modes.
+- **Zero-PII QR Check:** Payload inspector confirms only the opaque URL/token is encoded in the QR matrix.
+- **Brand Consistency Check:** Verified zero leftover prototype names across `src/`, `index.html`, and `README.md`.
+
+### Known Limitations (Where It Fails / Not Yet Production-Ready)
+| Area | Limitation in Current PoC |
+| --- | --- |
+| **Crash Detection** | Manual trigger via `/simulate` only; no accelerometer/CAN-bus crash sensor integration. |
+| **OEM Rescue Data** | Vehicle schematic coordinates use clearly labelled **illustrative placeholders** — real ISO-17840 OEM sheets are not yet integrated. |
+| **Authentication & RBAC** | Local browser demo role switching (`Owner` / `Responder` / `Admin`), not production OIDC/mTLS verification. |
+| **First Aid AI** | Offline local rule-based companion with Web Speech API — **not** a live cloud LLM or medical diagnosis tool. |
+| **File Attachments** | Stores document metadata (filename, size, timestamp) locally only; bytes are not uploaded to cloud storage. |
+| **Maps & Streaming Offline** | Google Maps embed and Spotify player require internet connectivity (graceful offline fallback shown). |
+
+---
+
+## 7. Demo and Pitch Links
+
+- **Live Deployed App:** https://sentra-eosin.vercel.app
+- **Team Alias:** https://sentra-angeljainxcode.vercel.app
+- **Source Repository:** https://github.com/angeljainxcode/Sentra
+- **Demo Video (≤ 120s):** *Submitted separately via the official hackathon submission form (kept out of the repository).*
+- **Pitch Deck:** *To be linked on the official hackathon submission form.*
+
+---
+
+## 8. Team
+
+**Team Name:** **HACKLABS** — *Road Safety Hackathon 2027, IIT Madras*
+
+| Member | Role | Contributions |
+| --- | --- | --- |
+| **Angel Jain** | Project Lead & Full-Stack Development | Overall project development and implementation; backend/frontend and application architecture; Vehicle Emergency Passport; Configuration Delta Engine; Occupant Uncertainty Engine; First Aid AI and emergency workflows; integration and product execution. |
+| **Aparajita** | Technical Documentation | Project documentation; problem statement and proposed solution documentation; technical specifications and architecture documentation; submission document preparation. |
+| **Anushka** | Quality Assurance & Testing | Application testing; feature and workflow validation; identifying bugs and inconsistencies; usability and functionality checks; demo testing and verification. |
+
+---
+
+## Safety Disclaimer
+
+SENTRA is an information-support tool developed for **Road Safety Hackathon 2027 — IIT Madras**. It does not replace responder training, physical assessment, manufacturer emergency response guidance, emergency dispatchers (**112**), or official emergency procedures.

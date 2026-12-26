@@ -12,8 +12,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Local-only hackathon demo video & raw captures (never commit)
-demo/
+# Local raw video captures (keep final MP4 + scripts tracked)
+demo/raw/
 
 # Environment & secrets
 .env

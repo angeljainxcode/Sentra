@@ -173,7 +173,8 @@ Two clearly labelled **fictional demo vehicles** are included so reviewers can e
 - **Live Deployed App:** https://sentra-eosin.vercel.app
 - **Team Alias:** https://sentra-angeljainxcode.vercel.app
 - **Source Repository:** https://github.com/angeljainxcode/Sentra
-- **Demo Video (≤ 120s):** *Submitted separately via the official hackathon submission form (kept out of the repository).*
+- **Demo Video (≤ 120s):** [demo/SENTRA_DEMO.mp4](demo/SENTRA_DEMO.mp4) (`1920×1080`, H.264, `7.43 MB`, voiceover + subtitles)
+- **Supporting Demo Docs:** [Voiceover Script](demo/VOICEOVER_SCRIPT.md) · [Scene Breakdown](demo/SCENE_BREAKDOWN.md) · [Subtitles (SRT)](demo/SENTRA_DEMO.srt)
 - **Pitch Deck:** *To be linked on the official hackathon submission form.*
 
 ---
@@ -185,8 +186,8 @@ Two clearly labelled **fictional demo vehicles** are included so reviewers can e
 | Member | Role | Contributions |
 | --- | --- | --- |
 | **Angel Jain** | Project Lead & Full-Stack Development | Overall project development and implementation; backend/frontend and application architecture; Vehicle Emergency Passport; Configuration Delta Engine; Occupant Uncertainty Engine; First Aid AI and emergency workflows; integration and product execution. |
-| **Aparajita** | Technical Documentation | Project documentation; problem statement and proposed solution documentation; technical specifications and architecture documentation; submission document preparation. |
-| **Anushka** | Quality Assurance & Testing | Application testing; feature and workflow validation; identifying bugs and inconsistencies; usability and functionality checks; demo testing and verification. |
+| **Aparajita Singh** | Technical Documentation | Project documentation; problem statement and proposed solution documentation; technical specifications and architecture documentation; submission document preparation. |
+| **Anushka Shukla** | Quality Assurance & Testing | Application testing; feature and workflow validation; identifying bugs and inconsistencies; usability and functionality checks; demo testing and verification. |
 
 ---
 

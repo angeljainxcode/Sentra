@@ -1,0 +1,68 @@
+1
+00:00:00,400 --> 00:00:04,200
+After a road accident, every second matters.
+
+2
+00:00:04,400 --> 00:00:11,500
+But responders may not immediately know the vehicle's exact configuration,
+potential hazards or the status of everyone inside.
+
+3
+00:00:12,400 --> 00:00:19,000
+Introducing SENTRA: a vehicle-first emergency intelligence platform
+
+4
+00:00:19,200 --> 00:00:27,000
+that gives responders access to structured vehicle and occupant information
+when it matters most.
+
+5
+00:00:28,400 --> 00:00:36,500
+Unlike a standard model-level rescue document,
+SENTRA compares manufacturer information with vehicle-specific declarations,
+
+6
+00:00:36,700 --> 00:00:46,800
+highlighting configuration differences and clearly identifying
+unverified information.
+
+7
+00:00:48,400 --> 00:00:56,200
+Its Occupant Uncertainty Engine tracks reported occupant status
+without making dangerous assumptions.
+
+8
+00:00:56,400 --> 00:01:04,200
+Anyone not yet accounted for remains unaccounted for,
+not automatically marked safe or absent.
+
+9
+00:01:05,400 --> 00:01:14,500
+When an incident is reported, SENTRA creates a structured emergency record
+
+10
+00:01:14,700 --> 00:01:23,800
+connecting vehicle intelligence, configuration information
+and occupant reports.
+
+11
+00:01:25,400 --> 00:01:35,000
+Responders receive a clear information view,
+including relevant vehicle details, reported hazards,
+
+12
+00:01:35,200 --> 00:01:44,000
+occupant status and the source of every important data point.
+
+13
+00:01:45,300 --> 00:01:50,000
+Even when connectivity is unavailable,
+previously cached emergency information remains accessible,
+
+14
+00:01:50,200 --> 00:01:54,600
+with pending observations synchronised when the connection returns.
+
+15
+00:01:55,000 --> 00:01:59,800
+SENTRA — SEE BEYOND THE CRASH. Built by Team HACKLABS.

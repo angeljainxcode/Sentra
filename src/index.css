@@ -1,0 +1,315 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-navy-950: #060a14;
+  --color-navy-900: #090e1a;
+  --color-navy-850: #0d1526;
+  --color-navy-800: #111b30;
+  --color-navy-700: #1a2744;
+  --color-navy-600: #263659;
+
+  --color-electric-500: #3b82f6;
+  --color-electric-400: #60a5fa;
+  --color-cyan-500: #06b6d4;
+  --color-cyan-400: #22d3ee;
+}
+
+/* ─── SENTRA DYNAMIC AUTOMOTIVE THEMES ──────────────────────────────────── */
+:root,
+[data-theme="cyber"] {
+  --sentra-bg: #071022;
+  --sentra-bg-radial: rgba(34, 150, 255, 0.28);
+  --sentra-shell: #080e1a;
+  --sentra-surface: #0e2042;
+  --sentra-accent: #38bdf8;
+  --sentra-accent-strong: #3b82f6;
+  --sentra-border: rgba(56, 189, 248, 0.62);
+  --sentra-glare: rgba(56, 189, 248, 0.9);
+  --sentra-text: #ffffff;
+  --sentra-muted: #dbeafe;
+}
+
+[data-theme="crimson"] {
+  --sentra-bg: #13080e;
+  --sentra-bg-radial: rgba(244, 63, 94, 0.28);
+  --sentra-shell: #0b0508;
+  --sentra-surface: #28101c;
+  --sentra-accent: #fda4af;
+  --sentra-accent-strong: #f43f5e;
+  --sentra-border: rgba(251, 113, 133, 0.65);
+  --sentra-glare: rgba(251, 113, 133, 0.9);
+  --sentra-text: #ffffff;
+  --sentra-muted: #ffe4e6;
+}
+
+[data-theme="emerald"] {
+  --sentra-bg: #051815;
+  --sentra-bg-radial: rgba(20, 184, 166, 0.28);
+  --sentra-shell: #030e0c;
+  --sentra-surface: #0c2f29;
+  --sentra-accent: #5eead4;
+  --sentra-accent-strong: #10b981;
+  --sentra-border: rgba(94, 234, 212, 0.62);
+  --sentra-glare: rgba(52, 211, 153, 0.85);
+  --sentra-text: #ffffff;
+  --sentra-muted: #ccfbf1;
+}
+
+[data-theme="hyper"] {
+  --sentra-bg: #120926;
+  --sentra-bg-radial: rgba(168, 85, 247, 0.3);
+  --sentra-shell: #090514;
+  --sentra-surface: #221347;
+  --sentra-accent: #d8b4fe;
+  --sentra-accent-strong: #a855f7;
+  --sentra-border: rgba(216, 180, 254, 0.62);
+  --sentra-glare: rgba(192, 132, 252, 0.9);
+  --sentra-text: #ffffff;
+  --sentra-muted: #f3e8ff;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background: var(--sentra-bg);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.sentra-stage {
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--sentra-bg-radial), transparent 64%),
+    var(--sentra-bg);
+  transition: background 320ms ease;
+}
+
+.sentra-glass {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sentra-surface) 92%, transparent), color-mix(in srgb, var(--sentra-bg) 96%, transparent));
+  border-color: var(--sentra-border);
+  transition: background 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
+}
+
+.font-mono-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.grid-bg-dark {
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.grid-bg-light {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ─── 3D HOLOGRAPHIC STAGE ANIMATIONS ──────────────────────────────────── */
+@keyframes holoFloat {
+  0%, 100% { transform: translateY(0px) translateZ(20px); }
+  50% { transform: translateY(-6px) translateZ(20px); }
+}
+
+@keyframes holoRingSpin {
+  from { transform: rotateX(74deg) rotateZ(0deg); }
+  to { transform: rotateX(74deg) rotateZ(360deg); }
+}
+
+@keyframes holoScan {
+  0% { transform: translateX(-100%); opacity: 0; }
+  30% { opacity: 0.7; }
+  70% { opacity: 0.7; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+@keyframes sentraPageEnter {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translateY(10px) rotateX(1.6deg) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1200px) translateY(0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes orbitalRadar {
+  0% { transform: rotateX(68deg) scale(0.75); opacity: 0.85; }
+  100% { transform: rotateX(68deg) scale(1.65); opacity: 0; }
+}
+
+.sentra-page-enter {
+  animation: sentraPageEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.orbital-radar {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 9999px;
+  border: 2px solid #f87171;
+  box-shadow: 0 0 18px rgba(248, 113, 113, 0.55);
+  animation: orbitalRadar 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+.sentra-3d-btn {
+  position: relative;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 6px 18px -6px rgba(0, 0, 0, 0.55);
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 170ms ease, filter 170ms ease;
+}
+.sentra-3d-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 26px -8px color-mix(in srgb, var(--sentra-accent) 45%, rgba(0, 0, 0, 0.65));
+}
+.sentra-3d-btn:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.sentra-btn-primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sentra-accent-strong) 95%, #ffffff 18%), var(--sentra-accent-strong));
+  border: 1px solid color-mix(in srgb, var(--sentra-accent) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 8px 22px -6px color-mix(in srgb, var(--sentra-accent-strong) 65%, transparent);
+}
+
+.sentra-btn-danger {
+  background: linear-gradient(180deg, #ef4444, #b91c1c);
+  border: 1px solid rgba(252, 165, 165, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 8px 22px -6px rgba(220, 38, 38, 0.65);
+}
+
+.sentra-btn-glass {
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 4px 14px -4px rgba(0, 0, 0, 0.55);
+}
+.sentra-btn-glass:hover {
+  border-color: var(--sentra-accent);
+  background: linear-gradient(180deg, rgba(30, 58, 95, 0.75), rgba(15, 23, 42, 0.92));
+}
+
+.sentra-dock-active {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sentra-accent) 22%, transparent), rgba(15, 23, 42, 0.9));
+  border-color: color-mix(in srgb, var(--sentra-accent) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 20px -6px color-mix(in srgb, var(--sentra-accent) 55%, transparent);
+}
+
+.sentra-grid-floor {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--sentra-accent) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--sentra-accent) 6%, transparent) 1px, transparent 1px);
+  background-size: 46px 46px;
+}
+
+.animate-holo-float {
+  animation: holoFloat 4.2s ease-in-out infinite;
+}
+
+.holo-ring {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  width: 82%;
+  height: 70px;
+  margin-left: -41%;
+  border-radius: 9999px;
+  border: 2px dashed var(--sentra-accent);
+  opacity: 0.5;
+  box-shadow: 0 0 28px var(--sentra-accent);
+  animation: holoRingSpin 18s linear infinite;
+  pointer-events: none;
+}
+
+.holo-scanline {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--sentra-accent), transparent);
+  opacity: 0.14;
+  animation: holoScan 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Crisp global keyboard focus visibility */
+:focus-visible {
+  outline: 2px solid var(--sentra-accent);
+  outline-offset: 2px;
+}
+
+@keyframes touchRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.15);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.sentra-touch-ripple {
+  position: fixed;
+  width: 58px;
+  height: 58px;
+  border-radius: 9999px;
+  border: 2px solid var(--sentra-accent);
+  box-shadow: 0 0 22px var(--sentra-accent), inset 0 0 12px var(--sentra-accent);
+  animation: touchRipple 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-holo-float,
+  .holo-ring,
+  .holo-scanline,
+  .sentra-page-enter,
+  .orbital-radar,
+  .sentra-touch-ripple {
+    animation: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: white !important;
+  }
+}

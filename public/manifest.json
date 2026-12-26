@@ -1,0 +1,17 @@
+{
+  "name": "Sentra — Vehicle Emergency Intelligence",
+  "short_name": "Sentra",
+  "description": "Vehicle-first emergency intelligence platform for authorised first responders.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090E1A",
+  "theme_color": "#090E1A",
+  "icons": [
+    {
+      "src": "/sentra-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
